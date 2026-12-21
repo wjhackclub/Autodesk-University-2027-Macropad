@@ -1,0 +1,117 @@
+[2026-12-08 21:11:28.706] === K3Y Macro Pad Listener Started ===
+[2026-12-08 21:11:28.707] Target Uno Q Endpoint: http://10.0.0.102:5000/process
+[2026-12-08 21:11:28.708]   - Ctrl+Alt+R (Key 1): Complete current line
+[2026-12-08 21:11:28.708]   - Ctrl+Alt+T (Key 2): Fix bugs on current line
+[2026-12-08 21:11:28.708]   - Ctrl+Alt+Y (Key 3): Generate full program from `//` instruction
+[2026-12-08 21:11:28.709] Press Ctrl+C to exit.
+
+[2026-12-08 21:11:28.713] hook armed
+[2026-12-08 21:11:49.435] -> Triggered Key 1: Complete Current Line
+[2026-12-08 21:11:49.907] Line is empty. Aborting action.
+[2026-12-08 21:12:28.710] heartbeat: 9 key events seen
+[2026-12-08 21:13:28.711] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:14:28.713] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:15:28.715] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:16:28.716] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:17:28.717] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:18:28.718] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:19:28.719] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:20:28.720] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:21:28.720] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:22:28.721] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:23:28.722] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:24:28.722] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:25:28.734] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:26:28.740] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:27:28.742] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:28:28.744] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:29:28.747] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:30:28.749] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:31:28.750] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:32:28.751] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:33:28.752] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:34:28.754] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:35:28.755] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:36:28.756] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:37:28.757] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:38:28.779] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:39:28.781] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:40:28.781] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:41:28.783] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:42:28.785] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:43:28.785] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:44:28.787] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:45:28.789] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:46:28.790] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:47:28.791] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:48:28.793] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:49:28.794] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:50:28.796] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:51:28.797] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:52:28.799] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:53:28.800] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:54:28.802] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:55:28.803] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:56:28.805] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:57:28.807] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:58:28.808] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 21:59:28.810] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:00:28.812] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:01:28.813] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:02:28.815] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:03:28.816] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:04:28.818] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:05:28.819] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:06:28.821] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:07:28.822] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:08:28.824] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:09:28.826] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:10:28.828] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:11:28.829] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:12:28.830] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:13:28.831] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:14:28.833] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:15:28.834] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:16:28.836] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:17:28.837] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:18:28.839] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:19:28.841] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:20:28.843] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:21:28.844] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:22:28.846] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:23:28.847] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:24:28.849] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:25:28.850] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:26:28.852] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:27:28.854] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:28:28.855] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:29:28.856] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:30:28.857] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:31:28.859] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:32:28.860] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:33:28.862] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:34:28.863] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:35:28.865] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:36:28.866] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:37:28.868] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:38:28.869] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:39:28.870] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:40:28.872] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:41:28.873] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:42:28.874] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:43:28.875] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:44:28.877] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:45:28.878] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:46:28.880] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:47:28.881] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:48:28.882] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:49:28.884] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:50:28.885] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:51:28.887] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:52:28.888] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:53:28.890] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:54:28.891] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:55:28.893] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:56:28.894] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:57:28.895] WATCHDOG: no key events in 60s (total 9) - hook may be dead
+[2026-12-08 22:58:28.897] WATCHDOG: no key events in 60s (total 9) - hook may be dead
