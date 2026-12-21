@@ -72,7 +72,7 @@ See [k3y_practice.txt](k3y_practice.txt) for ten practice problems.
 
 | Part | Detail |
 |------|--------|
-| MCU | ESP32-C3 (4 MB flash) |
+| MCU | ESP32-C3 |
 | Buttons | GPIO `0`, `1`, `2` — `INPUT_PULLUP`, wired to ground |
 | Status LED | GPIO `4` |
 | Power | TP4056 charge board + LiPo, or USB |
@@ -90,9 +90,9 @@ pairing code beyond the normal Windows Bluetooth flow.
 
 | Part | Detail |
 |------|--------|
-| Board | Arduino UNO Q (aarch64, 4 cores, 3.6 GB RAM) |
-| OS | Debian-based Arduino Linux, kernel 6.16 |
-| Model | `qwen2.5-coder:0.5b` (397 MB) |
+| Board | Arduino UNO Q (aarch64, 4 cores, 4 GB RAM) |
+| OS | Debian-based Arduino Linux |
+| Model | `qwen2.5-coder:0.5b` |
 | Server | Flask in a Docker container, port 5000 |
 | Inference | Ollama on the host, port 11434 |
 
