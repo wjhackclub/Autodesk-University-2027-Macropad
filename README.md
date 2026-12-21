@@ -24,6 +24,10 @@ Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
 - [Design notes](#design-notes)
 
 ---
+<br>
+<img width="1185" height="1033" alt="image" src="https://github.com/user-attachments/assets/f5d5ce1c-422c-45e1-9503-e0efad85551b" /> <br>
+<img width="1132" height="989" alt="image" src="https://github.com/user-attachments/assets/42c939bd-7c90-495d-a2d3-178872c6f635" /> <br>
+
 
 ## How it works
 
