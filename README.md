@@ -22,7 +22,8 @@ Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
 - [Files](#files)
 - [Troubleshooting](#troubleshooting)
 - [Design notes](#design-notes)
-
+---
+## PCB
 ---
 <p>
   <img width="49%" alt="schematic" src="https://github.com/user-attachments/assets/f5d5ce1c-422c-45e1-9503-e0efad85551b" />
