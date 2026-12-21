@@ -1,4 +1,4 @@
-# K3Y Macropad — AI Controller
+# K3Y AI Enhanced Macropad 
 
 A three-button macropad that edits code with a local AI model. Press a button,
 the current line in your editor is sent to an Arduino UNO Q running Ollama, and
