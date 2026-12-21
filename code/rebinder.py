@@ -1,9 +1,11 @@
+# desktop app for rebinding the 3 keys over usb serial
 import threading
 import queue
 import customtkinter as ctk
 import serial
 import serial.tools.list_ports
 
+# hid keycodes
 KEYS = {
     "F1": 0x3A, "F2": 0x3B, "F3": 0x3C, "F4": 0x3D, "F5": 0x3E, "F6": 0x3F,
     "F7": 0x40, "F8": 0x41, "F9": 0x42, "F10": 0x43, "F11": 0x44, "F12": 0x45,
@@ -18,18 +20,21 @@ KEYS = {
     "APOSTROPHE": 0x34, "GRAVE": 0x35, "COMMA": 0x36, "DOT": 0x37, "SLASH": 0x38,
 }
 
+# shifted chars map to their base key
 CHARS = {
     ' ': "SPACE", '-': "MINUS", '=': "EQUAL", '[': "LEFTBRACE",
     ']': "RIGHTBRACE", '\\': "BACKSLASH", ';': "SEMICOLON",
     "'": "APOSTROPHE", '`': "GRAVE", ',': "COMMA", '.': "DOT", '/': "SLASH"
 }
 
-LETS = {chr(ord('a') + i): 0x04 + i for i in range(26)}
+LETS = {chr(ord('a') + i): 0x04 + i for i in range(26)}  # a-z are 0x04 to 0x1D
+# 1-9 then 0
 DIGS = {
     "1": 0x1E, "2": 0x1F, "3": 0x20, "4": 0x21, "5": 0x22,
     "6": 0x23, "7": 0x24, "8": 0x25, "9": 0x26, "0": 0x27,
 }
 
+# tkinter keysym -> name in KEYS
 TKS = {
     "Escape": "ESCAPE", "Return": "RETURN", "Tab": "TAB", "BackSpace": "BACKSPACE",
     "Delete": "DELETE", "Insert": "INSERT", "Home": "HOME", "End": "END",
@@ -42,6 +47,7 @@ TKS = {
 }
 
 def get_kc(sym, ch):
+    # keysym/char -> (hid keycode, label)
     s_l = sym.lower() if sym else ""
     
     if sym in TKS: return KEYS[TKS[sym]], TKS[sym]
@@ -73,6 +79,7 @@ def get_kc(sym, ch):
     return None, None
 
 def get_lbl(c):
+    # keycode -> readable label like CTRL+ALT+R
     if c is None: return "—"
     mods = (c >> 8) & 0xFF
     kc = c & 0xFF
@@ -105,6 +112,7 @@ def get_lbl(c):
         return base
     return "—"
 
+# serial worker, runs in background threads
 class SerWrk:
     def __init__(self, q):
         self.q = q
@@ -115,6 +123,7 @@ class SerWrk:
         self.poll_th.start()
 
     def _poll_ports(self):
+        # watch for com ports appearing/disappearing
         import time
         last_ports = []
         while True:
@@ -129,12 +138,15 @@ class SerWrk:
 
     @staticmethod
     def prts():
+        # list current com ports
         return [p.device for p in serial.tools.list_ports.comports()]
 
     def con(self, p):
+        # connect in a thread so the ui doesn't freeze
         threading.Thread(target=self.c_wk, args=(p,), daemon=True).start()
 
     def c_wk(self, p):
+        # open the port and start the read loop
         self.dcon()  # Ensure any existing connection is cleanly shut down first
         
         try:
@@ -154,6 +166,7 @@ class SerWrk:
         self.q_map()
 
     def r_lp(self, current_s):
+        # read lines from the macropad
         # We exclusively interact with `current_s` here instead of `self.s`
         buf = b""
         while not self.stp.is_set() and current_s.is_open:
@@ -171,6 +184,7 @@ class SerWrk:
                 break # Exception happens if disconnected physically or via dcon() closing the port
 
     def h_ln(self, l):
+        # handle MAP / OK / ERR lines from the firmware
         pts = l.split()
         if l.startswith("MAP ") and len(pts) == 4:
             try:
@@ -187,6 +201,7 @@ class SerWrk:
             self.q.put(("st", f"ERR: {l}"))
 
     def w_key(self, idx, kc):
+        # send SET <idx> <hex> to the firmware
         if not self.s or not self.s.is_open:
             self.q.put(("st", "USB not connected"))
             self.q.put(("fail", idx))
@@ -198,6 +213,7 @@ class SerWrk:
             self.q.put(("fail", idx))
 
     def q_map(self):
+        # ask the firmware for the current keymap
         if self.s and self.s.is_open:
             try:
                 self.s.write(b"GET\n")
@@ -205,6 +221,7 @@ class SerWrk:
                 pass
 
     def dcon(self):
+        # close the port
         self.stp.set()
         
         # Grab the current serial object and unbind it from the class instance
@@ -218,6 +235,7 @@ class SerWrk:
             except Exception:
                 pass
 
+# main window
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -282,7 +300,7 @@ class App(ctk.CTk):
         self.after(100, self.poll)
 
     def _update_ports(self, current_ports):
-        """Called when the background thread detects a COM port change."""
+        # refresh the port dropdown when ports change
         # Auto-disconnect if the currently connected port is unplugged
         active_port = self.usb.s.port if self.usb.s else None
         if active_port and active_port not in current_ports:
@@ -308,6 +326,7 @@ class App(ctk.CTk):
         self.last_ports = current_ports
 
     def con(self):
+        # connect button
         p = self.cbo.get().strip()
         if not p or p == "Empty":
             self.stat.configure(text="Select a valid COM port")
@@ -316,7 +335,7 @@ class App(ctk.CTk):
         self.usb.con(p)
 
     def clear_binds(self):
-        """Clears the displayed keybinds in the UI."""
+        # reset the key labels
         self.cmap = [None, None, None]
         for row in self.rws:
             row["kl"].configure(text="—")
@@ -324,16 +343,19 @@ class App(ctk.CTk):
         self.c_idx = None
 
     def dcon(self):
+        # disconnect button
         self.usb.dcon()
         self.stat.configure(text="Disconnected")
         self.clear_binds()
 
     def s_cap(self, i):
+        # wait for the next key press to bind
         self.c_idx = i
         self.rws[i]["kl"].configure(text="Press...")
         self.rws[i]["b"].configure(state="disabled")
 
     def k_prs(self, e):
+        # capture a key press for the selected button
         if self.c_idx is None:
             return
 
@@ -366,6 +388,7 @@ class App(ctk.CTk):
         self.usb.w_key(i, final_kc)
 
     def k_rel(self, e):
+        # if a modifier was pressed on its own, bind it
         if self.c_idx is None:
             return
         is_mod = any(m in e.keysym for m in ["Control", "Shift", "Alt", "Win", "Super"])
@@ -384,6 +407,7 @@ class App(ctk.CTk):
                 self.usb.w_key(i, mc)
 
     def poll(self):
+        # drain messages from the serial thread
         try:
             while True:
                 k, p = self.q.get_nowait()
@@ -403,6 +427,7 @@ class App(ctk.CTk):
         self.after(100, self.poll)
 
     def cls(self):
+        # close window
         self.usb.dcon()
         self.destroy()
 

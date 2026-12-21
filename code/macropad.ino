@@ -2,6 +2,7 @@
 #include <Preferences.h>
 #include <NimBLEDevice.h>
 
+// custom BLE service the rebinder app uses to read/write the keymap
 #define CONFIG_SERVICE_UUID        "a1b2c3d0-0001-0001-0001-000000000001"
 #define KEYMAP_WRITE_CHAR_UUID     "a1b2c3d0-0001-0001-0001-000000000002"
 #define KEYMAP_READ_CHAR_UUID      "a1b2c3d0-0001-0001-0001-000000000003"
@@ -9,6 +10,7 @@
 HijelHID_BLEKeyboard keyboard("Macropad", "Espressif", 100);
 Preferences prefs;
 
+// buttons are wired to gnd, so they read low when pressed
 const int PIN_1 = 0;
 const int PIN_2 = 1;
 const int PIN_3 = 2;
@@ -21,18 +23,19 @@ int lastState3 = HIGH;
 unsigned long lastDebounceTime1 = 0;
 unsigned long lastDebounceTime2 = 0;
 unsigned long lastDebounceTime3 = 0;
-const unsigned long DEBOUNCE_DELAY = 15;
+const unsigned long DEBOUNCE_DELAY = 15;  // ms
 
 unsigned long lastLedToggleTime = 0;
 const unsigned long BLINK_INTERVAL = 500;
 int ledState = LOW;
 
-uint16_t keymap[3] = { KEY_F, KEY_G, KEY_F6 };
+uint16_t keymap[3] = { KEY_F, KEY_G, KEY_F6 };  // defaults, overwritten from flash on boot
 
 NimBLECharacteristic *keymapWriteChar;
 NimBLECharacteristic *keymapReadChar;
 
 void onPairingCompleteHandler(bool success) {
+  // restart advertising after pairing so another device can connect
   if (success) {
     Serial.println("[APP] Pairing succeeded, restarting advertising to allow another connection");
     NimBLEDevice::startAdvertising();
@@ -44,6 +47,7 @@ void onPairingCompleteHandler(bool success) {
 String serialBuffer = "";
 
 void sendKey(uint16_t keycode) {
+  // keycode is modifier byte in the high byte, hid keycode in the low byte
   uint8_t mod = (keycode >> 8) & 0xFF;
   uint8_t key = keycode & 0xFF;
   
@@ -51,10 +55,10 @@ void sendKey(uint16_t keycode) {
     keyboard.tap(key);
   } else {
     // Cast explicitly to uint8_t to resolve ambiguous overload
-    if (mod & 0x01) keyboard.press((uint8_t)0xE0);
-    if (mod & 0x02) keyboard.press((uint8_t)0xE1);
-    if (mod & 0x04) keyboard.press((uint8_t)0xE2);
-    if (mod & 0x08) keyboard.press((uint8_t)0xE3);
+    if (mod & 0x01) keyboard.press((uint8_t)0xE0);  // left ctrl
+    if (mod & 0x02) keyboard.press((uint8_t)0xE1);  // left shift
+    if (mod & 0x04) keyboard.press((uint8_t)0xE2);  // left alt
+    if (mod & 0x08) keyboard.press((uint8_t)0xE3);  // left gui
     
     if (key != 0) {
       keyboard.press(key);
@@ -66,6 +70,7 @@ void sendKey(uint16_t keycode) {
 }
 
 void handleSerialCommand(String cmd) {
+  // serial commands: SET <index> <hex keycode> and GET
   cmd.trim();
   if (cmd.startsWith("SET ")) {
     int firstSpace = cmd.indexOf(' ');
@@ -95,6 +100,7 @@ void handleSerialCommand(String cmd) {
 }
 
 void processSerialCommands() {
+  // read serial one char at a time until a newline
   while (Serial.available() > 0) {
     char c = Serial.read();
     if (c == '\n') {
@@ -107,6 +113,7 @@ void processSerialCommands() {
 }
 
 void loadKeymap() {
+  // load saved keymap from flash, defaults if nothing saved yet
   prefs.begin("macropad", true);
   keymap[0] = prefs.getUShort("key0", KEY_F);
   keymap[1] = prefs.getUShort("key1", KEY_G);
@@ -116,6 +123,7 @@ void loadKeymap() {
 }
 
 void saveKeymapIndex(uint8_t index) {
+  // save one key to flash
   prefs.begin("macropad", false);
   char key[8];
   snprintf(key, sizeof(key), "key%d", index);
@@ -125,12 +133,14 @@ void saveKeymapIndex(uint8_t index) {
 }
 
 void updateReadCharacteristic() {
+  // push the keymap to the BLE read characteristic
   uint16_t payload[3] = { keymap[0], keymap[1], keymap[2] };
   keymapReadChar->setValue((uint8_t*)payload, 6);
   Serial.printf("[CHAR] Read characteristic updated: %04X %04X %04X\n", payload[0], payload[1], payload[2]);
 }
 
 class KeymapWriteCallbacks : public NimBLECharacteristicCallbacks {
+  // BLE write payload is 3 bytes: index, keycode low, keycode high
   void onWrite(NimBLECharacteristic *pChar) {
     std::string value = pChar->getValue();
     Serial.printf("[WRITE] Received %d bytes\n", (int)value.length());
@@ -158,6 +168,7 @@ class KeymapWriteCallbacks : public NimBLECharacteristicCallbacks {
 };
 
 void setupConfigService() {
+  // extra BLE service for the rebinder app
   Serial.println("[SETUP] Getting NimBLE server instance");
   NimBLEServer *server = keyboard.getServer();
   Serial.printf("[SETUP] Server pointer: %p\n", server);
@@ -191,7 +202,7 @@ void setupConfigService() {
 
 void setup() {
   Serial.begin(115200);
-  delay(500);
+  delay(500);  // give the serial monitor time to connect
   Serial.println("[BOOT] Starting up");
 
   pinMode(PIN_1, INPUT_PULLUP);
@@ -226,6 +237,7 @@ void loop() {
     wasPaired = isPaired;
   }
 
+  // solid led when paired, blink when not
   if (isPaired) {
     ledState = HIGH;
     digitalWrite(STATUS_LED_PIN, ledState);

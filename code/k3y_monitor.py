@@ -1,10 +1,6 @@
-"""K3Y macropad monitor - small GUI.
-
-One row per macro press. Click the arrow to expand and see every log line
-that belongs to that press, in order.
-
-    python k3y_monitor.py
-"""
+# K3Y macropad monitor
+# shows one row per button press, click a row to see the raw log lines.
+# run with: python k3y_monitor.py
 
 import ast
 import os
@@ -15,8 +11,9 @@ import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
 
-LISTENER_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listner.log")
+LISTENER_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listner.log")  # log sits next to this script
 
+# log line patterns
 TS_RE = re.compile(r"^\[(?P<ts>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)\] (?P<msg>.*)$")
 TRIGGER_RE = re.compile(r"-> Triggered Key (\d+): (.+)")
 MODE_RE = re.compile(r"Mode: '(\w+)'")
@@ -24,6 +21,7 @@ SENT_RE = re.compile(r"\[SENT TEXT\]: (.*)$")
 RECV_RE = re.compile(r"\[RECEIVED TEXT\]: (.*)$")
 LATENCY_RE = re.compile(r"Response received in ([\d.]+)s \| HTTP Status: (\d+)")
 
+# dark theme colors
 BG = "#1e1e1e"
 BG_ROW = "#252526"
 BG_OPEN = "#2d2d30"
@@ -36,6 +34,7 @@ RUN = "#dcdcaa"
 
 
 def unquote(raw):
+    # the log prints repr(), turn it back into a normal string
     raw = raw.strip()
     try:
         value = ast.literal_eval(raw)
@@ -47,6 +46,7 @@ def unquote(raw):
 
 
 def one_line(text, limit=90):
+    # squash newlines so a row stays on one line
     text = text.replace("\r\n", "\n").replace("\n", " \u23ce ")
     if len(text) > limit:
         return text[: limit - 1] + "\u2026"
@@ -54,8 +54,7 @@ def one_line(text, limit=90):
 
 
 class Press:
-    """One macro press and every log line that belongs to it."""
-
+    # one button press and all the log lines that belong to it
     def __init__(self, key, label, stamp):
         self.key = key
         self.label = label
@@ -83,6 +82,7 @@ class Monitor:
         root.configure(bg=BG)
         root.minsize(720, 400)
 
+        # fonts
         base = tkfont.nametofont("TkDefaultFont").actual()
         family = base.get("family", "Segoe UI")
         self.f_row = tkfont.Font(family=family, size=10)
@@ -91,10 +91,11 @@ class Monitor:
         self.f_head = tkfont.Font(family=family, size=11, weight="bold")
 
         self._build()
-        self._start_tail()
+        self._start_tail()  # load old log lines and watch for new ones
         root.protocol("WM_DELETE_WINDOW", self._close)
 
     def _build(self):
+        # header
         head = tk.Frame(self.root, bg=BG)
         head.pack(fill="x", padx=12, pady=(10, 4))
 
@@ -114,6 +115,7 @@ class Monitor:
 
         tk.Frame(self.root, bg="#3c3c3c", height=1).pack(fill="x", padx=12)
 
+        # scrollable list of presses
         wrap = tk.Frame(self.root, bg=BG)
         wrap.pack(fill="both", expand=True, padx=12, pady=8)
 
@@ -147,14 +149,16 @@ class Monitor:
         self.empty.pack(pady=40)
 
     def _wheel(self, event):
+        # mouse wheel scroll
         self.canvas.yview_scroll(int(-event.delta / 120), "units")
 
     def _start_tail(self):
         self._replay()
+        # tail the log in a background thread
         threading.Thread(target=self._tail, daemon=True).start()
 
     def _replay(self):
-        """Load existing history so the window is not empty on launch."""
+        # load existing history so the window isn't empty on launch
         try:
             with open(LISTENER_LOG, "r", encoding="utf-8", errors="replace") as handle:
                 for line in handle:
@@ -168,6 +172,7 @@ class Monitor:
         self._render()
 
     def _tail(self):
+        # poll the log file for new lines
         while not self.stop.is_set():
             try:
                 size = os.path.getsize(LISTENER_LOG)
@@ -188,6 +193,7 @@ class Monitor:
             time.sleep(0.2)
 
     def _feed(self, line, render=True):
+        # parse one log line and attach it to the current press
         match = TS_RE.match(line)
         if not match:
             return
@@ -243,6 +249,7 @@ class Monitor:
             self._finish("error", render=render)
 
     def _finish(self, status, render=True):
+        # mark the current press as done
         if self.current is None:
             return
         self.current.status = status
@@ -251,6 +258,7 @@ class Monitor:
             self._render()
 
     def _render(self):
+        # redraw all rows
         for child in self.inner.winfo_children():
             if child is not self.empty:
                 child.destroy()
@@ -275,6 +283,7 @@ class Monitor:
         self.canvas.yview_moveto(1.0)
 
     def _row(self, press):
+        # build one row widget
         expanded = id(press) in self.open
         colour = {"ok": OK, "running": RUN}.get(press.status, FAIL)
 
@@ -368,6 +377,7 @@ class Monitor:
                 ).pack(fill="x", anchor="w")
 
     def _close(self):
+        # stop the tail thread before closing
         self.stop.set()
         self.root.destroy()
 

@@ -4,11 +4,11 @@ import requests
 
 app = Flask(__name__)
 
-OLLAMA_URL = "http://172.18.0.1:11434/api/generate"
-MODEL_NAME = "qwen2.5-coder:0.5b"
+OLLAMA_URL = "http://172.18.0.1:11434/api/generate"  # docker bridge gateway, reaches ollama on the host
+MODEL_NAME = "qwen2.5-coder:0.5b"  # small enough to fit on the uno q
 
-# The 0.5B model always wraps answers in fences and adds prose, so every
-# response goes through extract_code() before it reaches the editor.
+# the 0.5b model wraps answers in fences and adds prose, so every response
+# goes through extract_code() before it reaches the editor.
 PROMPTS = {
     "complete": "```python\n",
     "fix": (
@@ -30,6 +30,7 @@ PROSE_END = re.compile(
 
 
 def ask_ollama(prompt, num_predict):
+    # send the prompt to ollama and return the raw text
     payload = {
         "model": MODEL_NAME,
         "prompt": prompt,
@@ -57,12 +58,8 @@ CODE_HINT = re.compile(
 
 
 def looks_like_code(text):
-    """Reject refusals, greetings, and prose explanations.
-
-    The 0.5B model answers a code prompt with prose often enough that
-    pasting the raw reply would corrupt the file. Better to return nothing
-    and let the listener abort than to write a sentence into the buffer.
-    """
+    # reject refusals, greetings and prose. better to return nothing than
+    # paste a sentence into the file.
     if REFUSAL.search(text):
         return False
     if not CODE_HINT.search(text):
@@ -78,9 +75,10 @@ def looks_like_code(text):
 
 
 def extract_code(raw, original):
-    """Pull usable code out of whatever the model wrapped it in."""
+    # pull the code out of whatever the model wrapped it in
     text = raw.strip()
 
+    # grab the contents of a ``` block if there is one
     fenced = re.search(r"```[a-zA-Z0-9_+-]*\s*\n(.*?)```", text, re.S)
     if fenced:
         text = fenced.group(1)
@@ -89,6 +87,7 @@ def extract_code(raw, original):
         if unterminated:
             text = unterminated.group(1)
 
+    # drop leading prose lines like "Certainly!"
     lines = text.split("\n")
     while lines:
         stripped = lines[0].strip()
@@ -101,6 +100,7 @@ def extract_code(raw, original):
         break
     text = "\n".join(lines)
 
+    # drop the original line if the model repeated it
     original_stripped = original.strip()
     if original_stripped:
         lines = text.split("\n")
@@ -108,6 +108,7 @@ def extract_code(raw, original):
             lines.pop(0)
             text = "\n".join(lines)
 
+    # drop trailing explanation lines
     lines = text.split("\n")
     while lines:
         stripped = lines[-1].strip()
@@ -134,6 +135,7 @@ def extract_code(raw, original):
 
 @app.route("/process", methods=["POST"])
 def process():
+    # main endpoint, used by listner.py
     data = request.json or {}
     text = (data.get("text") or "").strip()
     mode = data.get("mode", "complete")
@@ -163,6 +165,7 @@ def process():
 
 @app.route("/complete", methods=["POST"])
 def complete_code():
+    # simpler single-shot endpoint
     data = request.json or {}
     line = (data.get("line") or "").strip()
     if not line:

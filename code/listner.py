@@ -1,10 +1,6 @@
-"""K3Y Macro Pad AI listener.
-
-Replaces the `keyboard`-based hook, which silently died on Windows: its
-ctypes hook proc had no exception guard, and synthetic pyautogui events
-desynced its internal modifier state so the combo stopped matching.
-pynput does not track modifier state that way, so it survives.
-"""
+# K3Y macropad listener
+# watches for ctrl+alt+r/t/y, grabs the current line, sends it to the uno q
+# and pastes the reply back. uses pynput because the old keyboard hook kept dying.
 
 import ctypes
 import threading
@@ -16,7 +12,7 @@ import pyperclip
 import requests
 from pynput import keyboard
 
-UNO_Q_IP = "10.0.0.102"
+UNO_Q_IP = "10.0.0.102"  # change this if the uno q gets a new ip
 SERVER_URL = f"http://{UNO_Q_IP}:5000/process"
 
 WM_KEYDOWN = 0x0100
@@ -31,8 +27,8 @@ HOTKEYS = {
     0x59: ("block", "Key 3: Generate Full Program"),
 }
 
-pyautogui.FAILSAFE = False
-pyautogui.PAUSE = 0.02
+pyautogui.FAILSAFE = False  # don't abort if the mouse hits a corner
+pyautogui.PAUSE = 0.02  # small delay between key presses
 
 _listener = None
 _event_count = 0
@@ -45,9 +41,11 @@ def log(message):
 
 
 def _key_down(vk):
+    # high bit is set while the key is held
     return bool(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000)
 
 
+# posts the line to the uno q and returns the completion ("" if it failed)
 def send_to_ai(text, mode):
     log(f"-> Sending request to Uno Q | Mode: '{mode}'")
     log(f"   [SENT TEXT]: {repr(text)}")
@@ -75,39 +73,23 @@ def send_to_ai(text, mode):
 
 
 def _collapse_selection():
-    """Drop an active selection without altering the text."""
+    # right arrow drops the selection without changing the text
     pyautogui.press("right")
 
 
 def _select_line():
-    """Select the current line.
-
-    VS Code's ctrl+l selects the whole line, including its trailing newline.
-    That newline matters: pasting over it keeps the line count intact, while
-    pasting over a selection without it swallows the following line.
-
-    ctrl+l must only ever run once per action. With a selection already
-    active it extends the selection by one line each time, which is what
-    used to eat three extra lines.
-    """
+    # ctrl+l selects the whole line in vscode, including the newline.
+    # only call this once per action, calling it again grows the selection.
     pyautogui.hotkey("ctrl", "l")
     time.sleep(0.2)
 
 
 def _grab_line():
-    """Select the current line and return its text, or None when empty.
-
-    The clipboard is cleared to a sentinel first so we can tell whether the
-    copy actually landed. Without this, a missed ctrl+c silently returns
-    whatever was on the clipboard before, and that text gets sent to the AI.
-
-    The selection made here is deliberately left active. _replace_line()
-    pastes straight over it instead of selecting again, because a second
-    ctrl+l would grow the selection by a line.
-    """
+    # selects the current line and copies it. returns None if the line is empty
+    # or the copy didn't land. leaves the selection active for _replace_line.
     sentinel = f"__K3Y_{time.time_ns()}__"
     try:
-        pyperclip.copy(sentinel)
+        pyperclip.copy(sentinel)  # clear clipboard so we know ctrl+c worked
     except Exception as exc:
         log(f"   clipboard unavailable: {exc}")
         return None
@@ -138,26 +120,20 @@ def _grab_line():
 
 
 def _replace_line(text):
-    """Paste over the selection _grab_line() left active.
-
-    No re-select here on purpose. ctrl+l with a selection already active
-    extends it by one line, so selecting again would replace the current
-    line plus the next one.
-
-    The trailing newline is restored because ctrl+l selects it and the paste
-    has to cover it, otherwise the following line gets pulled up.
-    """
-    pyperclip.copy(text.rstrip("\r\n") + "\n")
+    # paste over the selection _grab_line left active. no ctrl+l here,
+    # a second one would select the next line too.
+    pyperclip.copy(text.rstrip("\r\n") + "\n")  # keep the trailing newline
     time.sleep(0.1)
     pyautogui.hotkey("ctrl", "v")
 
 
 def _run_action(mode, label):
+    # one full key press: grab line -> ask the ai -> paste the reply
     log(f"-> Triggered {label}")
 
     saved_clip = ""
     try:
-        saved_clip = pyperclip.paste()
+        saved_clip = pyperclip.paste()  # remember the clipboard so we can restore it
     except Exception:
         pass
 
@@ -170,6 +146,7 @@ def _run_action(mode, label):
 
         prompt = line
         if mode == "block":
+            # key 3: strip a leading // or # from the instruction
             prompt = line.strip()
             if prompt.startswith("//"):
                 prompt = prompt[2:].strip()
@@ -188,8 +165,7 @@ def _run_action(mode, label):
 
         _replace_line(result)
         log("[DONE]")
-        # Give the target app time to actually read the clipboard before we
-        # put the user's original contents back, or it pastes the old text.
+        # wait a bit before restoring the clipboard, otherwise the paste gets the old text
         time.sleep(0.6)
     except Exception as exc:
         log(f"ERROR in action: {exc}")
@@ -206,15 +182,12 @@ def _run_action(mode, label):
 
 
 def _dispatch(mode, label):
+    # run in a thread so the keyboard hook doesn't block
     threading.Thread(target=_run_action, args=(mode, label), daemon=True).start()
 
 
 def _win32_event_filter(msg, data):
-    """Suppress only the final key of a combo so the editor never sees it.
-
-    Ctrl and Alt are left alone: on their own they are inert in the editor,
-    and suppressing them would break every other shortcut on the machine.
-    """
+    # only suppress the last key of the combo, ctrl and alt are left alone
     global _event_count
     suppress = False
     try:
@@ -230,17 +203,18 @@ def _win32_event_filter(msg, data):
     except Exception as exc:
         log(f"hook filter error (ignored): {exc!r}")
 
-    # Must stay outside the try: suppress_event() signals by raising
-    # SuppressException, which has to propagate out of the filter.
+    # keep this outside the try, suppress_event() works by raising an exception
     if suppress and _listener is not None:
         _listener.suppress_event()
 
 
 def _noop(*_args, **_kwargs):
+    # pynput needs on_press/on_release callbacks, we don't use them
     pass
 
 
 def _heartbeat():
+    # logs every 60s so we can tell if the hook stopped getting events
     last = -1
     while True:
         time.sleep(60)
@@ -265,6 +239,7 @@ def main():
 
     threading.Thread(target=_heartbeat, daemon=True).start()
 
+    # restart the listener if the hook thread dies
     while True:
         try:
             _listener = keyboard.Listener(
