@@ -29,6 +29,18 @@ Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
   <img width="49%" alt="pcb layout" src="https://github.com/user-attachments/assets/42c939bd-7c90-495d-a2d3-178872c6f635" />
 </p>
 
+## Wiring
+| From | To |
+| :--- | :--- |
+| **Battery (+)** | **Charger `B+`** |
+| **Battery (-)** | **Charger `B-`** |
+| **Charger `OUT+`** | **Power Switch (Outer Pin)** |
+| **Power Switch (Middle Pin)** | **ESP32 5V** |
+| **Charger `OUT-`** | **ESP32 GND** |
+| **ESP32 `GPIO0`** | **One side of `SW1`** |
+| **ESP32 `GPIO1`** | **One side of `SW2`** |
+| **ESP32 `GPIO2`** | **One side of `SW3`** |
+| **Other side of `SW1`, `SW2`, `SW3`** | **ESP32 GND** |
 
 ## How it works
 
