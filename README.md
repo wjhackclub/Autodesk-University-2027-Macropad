@@ -9,6 +9,8 @@ the reply is pasted back over that line.
 Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
 ## Contents
 
+- [PCB](#PCB)
+- [Wiring](#Wiring)
 - [How it works](#how-it-works)
 - [The three keys](#the-three-keys)
 - [Hardware](#hardware)
