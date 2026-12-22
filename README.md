@@ -106,7 +106,9 @@ pairing code beyond the normal Windows Bluetooth flow.
   <img width="49%" alt="schematic" src="https://github.com/user-attachments/assets/f5d5ce1c-422c-45e1-9503-e0efad85551b" />
   <img width="49%" alt="pcb layout" src="https://github.com/user-attachments/assets/42c939bd-7c90-495d-a2d3-178872c6f635" />
 </p>
+
 ---
+
 ## Wiring
 | From | To |
 | :--- | :--- |
