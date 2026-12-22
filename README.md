@@ -9,11 +9,11 @@ the reply is pasted back over that line.
 Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
 ## Contents
 
-- [PCB](#PCB)
-- [Wiring](#Wiring)
 - [How it works](#how-it-works)
 - [The three keys](#the-three-keys)
 - [Hardware](#hardware)
+- [PCB](#PCB)
+- [Wiring](#Wiring)
 - [Setup](#setup)
   - [1. Flash the macropad](#1-flash-the-macropad)
   - [2. Prepare the UNO Q](#2-prepare-the-uno-q)
@@ -25,26 +25,6 @@ Demo: [K3Y AI Demo](https://youtu.be/GaaSQIEMaPs) <br>
 - [Troubleshooting](#troubleshooting)
 - [Design notes](#design-notes)
 ---
-## PCB
-<p>
-  <img width="49%" alt="schematic" src="https://github.com/user-attachments/assets/f5d5ce1c-422c-45e1-9503-e0efad85551b" />
-  <img width="49%" alt="pcb layout" src="https://github.com/user-attachments/assets/42c939bd-7c90-495d-a2d3-178872c6f635" />
-</p>
-
-## Wiring
-| From | To |
-| :--- | :--- |
-| Battery (+) | Charger B+ |
-| Battery (-) | Charger B- |
-| Charger OUT+ | Power Switch (Outer Pin) |
-| Power Switch (Middle Pin) | ESP32 5V |
-| Charger OUT- | ESP32 GND |
-| ESP32 GPIO0 | One side of SW1 |
-| ESP32 GPIO1 | One side of SW2 |
-| ESP32 GPIO2 | One side of SW3 |
-| Other side of SW1, SW2, SW3 | ESP32 GND |
-| ESP32 GPIO4 | Status LED (+) via resistor |
-| Status LED (-) | ESP32 GND |
 
 ## How it works
 
@@ -121,7 +101,28 @@ pairing code beyond the normal Windows Bluetooth flow.
 > is about as large as it will hold. Do not try to pull a bigger one.
 
 ---
+## PCB
+<p>
+  <img width="49%" alt="schematic" src="https://github.com/user-attachments/assets/f5d5ce1c-422c-45e1-9503-e0efad85551b" />
+  <img width="49%" alt="pcb layout" src="https://github.com/user-attachments/assets/42c939bd-7c90-495d-a2d3-178872c6f635" />
+</p>
 
+## Wiring
+| From | To |
+| :--- | :--- |
+| Battery (+) | Charger B+ |
+| Battery (-) | Charger B- |
+| Charger OUT+ | Power Switch (Outer Pin) |
+| Power Switch (Middle Pin) | ESP32 5V |
+| Charger OUT- | ESP32 GND |
+| ESP32 GPIO0 | One side of SW1 |
+| ESP32 GPIO1 | One side of SW2 |
+| ESP32 GPIO2 | One side of SW3 |
+| Other side of SW1, SW2, SW3 | ESP32 GND |
+| ESP32 GPIO4 | Status LED (+) via resistor |
+| Status LED (-) | ESP32 GND |
+
+---
 ## Setup
 
 ### 1. Flash the macropad
